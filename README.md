@@ -30,7 +30,7 @@ along with this program; see the file COPYING. If not, see
 <p align="center">
   <a href="https://github.com/ReSo72/nexHEN/releases/latest"><img src="https://img.shields.io/github/v/release/ReSo72/nexHEN?include_prereleases&style=flat-square&label=version&color=8957e5" alt="Latest version"></a>
   <a href="https://github.com/ReSo72/nexHEN/releases"><img src="https://img.shields.io/github/downloads/ReSo72/nexHEN/total?style=flat-square&label=downloads&color=2ea44f" alt="Downloads"></a>
-  <a href="https://github.com/ItsJokerZz/nexHEN/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/ReSo72/nexHEN/build.yml?branch=main&style=flat-square&label=build" alt="Build status"></a>
+  <a href="https://github.com/ReSo72/nexHEN/actions/workflows/build.yml?branch=eclipse"><img src="https://img.shields.io/github/actions/workflow/status/ReSo72/nexHEN/build.yml?branch=eclipse&style=flat-square&label=build" alt="Build status"></a>
   <img src="https://img.shields.io/badge/PS4-003791?style=flat-square" alt="PS4">
   <img src="https://img.shields.io/badge/PS5-0070d1?style=flat-square" alt="PS5">
   <a href="LICENSE"><img src="https://img.shields.io/badge/GPLv3%2B-d73a49?style=flat-square" alt="License: GPLv3+"></a>
@@ -47,14 +47,15 @@ along with this program; see the file COPYING. If not, see
 
 ---
 
-## Eclipse changes
+## Eclipse build
 
-This build keeps nexHEN's features and credits and adds fixes for 14.40 / 14.42:
+nexHEN-Eclipse is a fork of [nexHEN](https://github.com/ItsJokerZz/nexHEN) by [ReSo72](https://github.com/ReSo72), published at [ReSo72/nexHEN](https://github.com/ReSo72/nexHEN). It is based on nexHEN nightly v2.00 with the XOM cheat guard and adds these fixes for native PS5 games:
 
-- **Cheats apply without ptrace**: toggling a cheat no longer attaches to the game with `ptrace`, which disturbed native PS5 games (pause menu popping up, lag, lost input — seen on GTA VI `PPSA38500`). Reads and writes now use the kernel/mdbg copy helpers.
-- **Startup patches use the entry stub**: patched PS5 games no longer go through the ptrace entry stop, which crashed startup on GTA VI (`base+0x847C55A`).
-- **XOM cheat-panic guard**: refuses code cheats on execute-only retail `.text` when kstuff/noxo is not active instead of panicking the console.
-- **Red Eclipse logo.**
+- **Cheats apply without ptrace**: toggling a cheat reads and writes game memory with the kernel copy helpers instead of attaching with `ptrace`. Attaching disturbed native PS5 games: the pause menu popped up, the game lagged and input was lost (seen on GTA VI, `PPSA38500`).
+- **Startup patches use the entry stub**: games with startup patches try the entry stub first instead of the ptrace entry stop. The entry stop crashed GTA VI at startup (`base+0x847C55A`).
+- **Red Eclipse logo**: red icons in the bootstrapper and toolbox.
+
+The XOM cheat guard refuses code cheats on execute-only retail `.text` when kstuff/noxo is not active instead of panicking the console. All other nexHEN features, credits, testers and built-on projects stay as upstream made them.
 
 Thanks to [ItsJokerZz](https://github.com/ItsJokerZz) for nexHEN and to everyone listed below.
 
@@ -106,7 +107,9 @@ Check [troubleshooting](docs/troubleshooting.md) first, then [open a bug report]
 
 ## Credits
 
-nexHEN is made by [ItsJokerZz](https://github.com/ItsJokerZz), standing on the shoulders of the PlayStation homebrew scene. This Eclipse build is maintained by [ReSo72](https://github.com/ReSo72).
+nexHEN is made by [ItsJokerZz](https://github.com/ItsJokerZz), standing on the shoulders of the PlayStation homebrew scene.
+
+**Eclipse build**: maintained by [ReSo72](https://github.com/ReSo72) at [ReSo72/nexHEN](https://github.com/ReSo72/nexHEN), forked from upstream [ItsJokerZz/nexHEN](https://github.com/ItsJokerZz/nexHEN). The lists below are upstream's and are kept as they are.
 
 <details>
 <summary><strong>Thanks to</strong></summary>
