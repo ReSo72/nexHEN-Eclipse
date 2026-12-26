@@ -17,19 +17,20 @@ along with this program; see the file COPYING. If not, see
 -->
 
 <p align="center">
-  <img src="source/bootstrapper/assets/images/icons/logo.png" alt="nexHEN logo" width="180">
+  <img src="source/bootstrapper/assets/images/icons/logo.png" alt="nexHEN-Eclipse logo" width="180">
 </p>
 
-<h1 align="center">nexHEN</h1>
+<h1 align="center">nexHEN-Eclipse</h1>
 
 <p align="center">
-  One homebrew enabler for PS4 and PS5: a native toolbox, instant plugins and everything else you need, on both consoles.
+  One homebrew enabler for PS4 and PS5: a native toolbox, instant plugins and everything else you need, on both consoles.<br>
+  Eclipse build by <a href="https://github.com/ReSo72">ReSo72</a>, based on nexHEN by <a href="https://github.com/ItsJokerZz">ItsJokerZz</a>.
 </p>
 
 <p align="center">
-  <a href="https://github.com/ItsJokerZz/nexHEN/releases/latest"><img src="https://img.shields.io/github/v/release/ItsJokerZz/nexHEN?include_prereleases&style=flat-square&label=version&color=8957e5" alt="Latest version"></a>
-  <a href="https://github.com/ItsJokerZz/nexHEN/releases"><img src="https://img.shields.io/github/downloads/ItsJokerZz/nexHEN/total?style=flat-square&label=downloads&color=2ea44f" alt="Downloads"></a>
-  <a href="https://github.com/ItsJokerZz/nexHEN/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/ItsJokerZz/nexHEN/build.yml?branch=main&style=flat-square&label=build" alt="Build status"></a>
+  <a href="https://github.com/ReSo72/nexHEN/releases/latest"><img src="https://img.shields.io/github/v/release/ReSo72/nexHEN?include_prereleases&style=flat-square&label=version&color=8957e5" alt="Latest version"></a>
+  <a href="https://github.com/ReSo72/nexHEN/releases"><img src="https://img.shields.io/github/downloads/ReSo72/nexHEN/total?style=flat-square&label=downloads&color=2ea44f" alt="Downloads"></a>
+  <a href="https://github.com/ItsJokerZz/nexHEN/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/ReSo72/nexHEN/build.yml?branch=main&style=flat-square&label=build" alt="Build status"></a>
   <img src="https://img.shields.io/badge/PS4-003791?style=flat-square" alt="PS4">
   <img src="https://img.shields.io/badge/PS5-0070d1?style=flat-square" alt="PS5">
   <a href="LICENSE"><img src="https://img.shields.io/badge/GPLv3%2B-d73a49?style=flat-square" alt="License: GPLv3+"></a>
@@ -45,6 +46,17 @@ along with this program; see the file COPYING. If not, see
 </p>
 
 ---
+
+## Eclipse changes
+
+This build keeps nexHEN's features and credits and adds fixes for 14.40 / 14.42:
+
+- **Cheats apply without ptrace**: toggling a cheat no longer attaches to the game with `ptrace`, which disturbed native PS5 games (pause menu popping up, lag, lost input — seen on GTA VI `PPSA38500`). Reads and writes now use the kernel/mdbg copy helpers.
+- **Startup patches use the entry stub**: patched PS5 games no longer go through the ptrace entry stop, which crashed startup on GTA VI (`base+0x847C55A`).
+- **XOM cheat-panic guard**: refuses code cheats on execute-only retail `.text` when kstuff/noxo is not active instead of panicking the console.
+- **Red Eclipse logo.**
+
+Thanks to [ItsJokerZz](https://github.com/ItsJokerZz) for nexHEN and to everyone listed below.
 
 ## Highlights
 
@@ -94,7 +106,7 @@ Check [troubleshooting](docs/troubleshooting.md) first, then [open a bug report]
 
 ## Credits
 
-nexHEN is made by [ItsJokerZz](https://github.com/ItsJokerZz), standing on the shoulders of the PlayStation homebrew scene.
+nexHEN is made by [ItsJokerZz](https://github.com/ItsJokerZz), standing on the shoulders of the PlayStation homebrew scene. This Eclipse build is maintained by [ReSo72](https://github.com/ReSo72).
 
 <details>
 <summary><strong>Thanks to</strong></summary>
@@ -146,7 +158,7 @@ nexHEN is made by [ItsJokerZz](https://github.com/ItsJokerZz), standing on the s
 
 ## Support
 
-- **Bugs and ideas**: [open an issue](https://github.com/ItsJokerZz/nexHEN/issues/new/choose).
+- **Bugs and ideas**: [open an issue](https://github.com/ReSo72/nexHEN/issues/new/choose) (nexHEN itself lives at [ItsJokerZz/nexHEN](https://github.com/ItsJokerZz/nexHEN)).
 - **Community**: the [Discord](https://discord.gg/RjG4Whf), which is not a support server.
 - **Donations**: [GitHub Sponsors](https://www.github.com/sponsors/ItsJokerZz) <3
 
