@@ -118,7 +118,7 @@ Turn each one on or off in **Configuration > Services**; defaults are in [config
 **PS5**: kstuff-ng is bundled and loaded with nexHEN. To use another kstuff build, put it at `/data/nexHEN/assets/services/kstuff.elf`.
 
 > [!IMPORTANT]
-> Each service is its own project. Report a problem with a service in that service's repository, linked above, unless you are sure nexHEN causes it; those go to the [nexHEN issues](https://github.com/ItsJokerZz/nexHEN/issues/new/choose). Never report them to John Törnblom or the ps4-payload-dev and ps5-payload-dev projects.
+> Each service is its own project. Report a problem with a service in that service's repository, linked above, unless you are sure nexHEN causes it; those go to the [nexHEN issues](https://github.com/ReSo72/nexHEN/issues/new/choose). Never report them to John Törnblom or the ps4-payload-dev and ps5-payload-dev projects.
 
 ## System tools
 

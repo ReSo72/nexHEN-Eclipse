@@ -89,7 +89,7 @@ Put payloads, plugins and packages in `/data/nexHEN/payloads`, `plugins` and `pk
 
 ## Reporting problems
 
-Check [troubleshooting](docs/troubleshooting.md) first, then [open a bug report](https://github.com/ItsJokerZz/nexHEN/issues/new/choose) with the logs from `/data/nexHEN/logs/`.
+Check [troubleshooting](docs/troubleshooting.md) first, then [open a bug report](https://github.com/ReSo72/nexHEN/issues/new/choose) with the logs from `/data/nexHEN/logs/`.
 
 > [!IMPORTANT]
 > Each bundled service is its own project in [ps-payload-dev](https://github.com/ps-payload-dev). Report a problem with a service in that service's repository ([list](docs/features.md#services)), unless you are sure nexHEN causes it. **Never** report them to John Törnblom or the ps4-payload-dev and ps5-payload-dev projects.
