@@ -1235,9 +1235,11 @@ static bool load_before_main(const process_info &game,
   entry_stub stub;
   const bool native = game.tid.starts_with("PPSA");
   const bool patching = patches_wanted(game.tid);
-  const StubEntry stubbed = patching || (!native && wants_120hz(game.tid))
-                                ? StubEntry::NoRoom
-                                : stub_enter(game, entry, stub);
+  /* The ptrace stop_at_entry path (previously forced for patched native
+   * titles) disturbs native PS5 games - on GTA VI it crashed startup at
+   * base+0x847C55A - so try the entry stub first and only fall back to ptrace
+   * when there is no room for it. */
+  const StubEntry stubbed = stub_enter(game, entry, stub);
 
   if (stubbed == StubEntry::Missed)
     return false;

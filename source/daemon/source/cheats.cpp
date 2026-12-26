@@ -130,6 +130,19 @@ static void make_executable(pid_t pid, uintptr_t addr, size_t size) {
   unlock_code(pid, addr, size);
 }
 
+/* Apply cheats without ptrace: attaching to a native PS5 game with ptrace
+ * disturbs it (pause menu popping up, lag, input loss), so use the kernel
+ * copy helpers instead (mdbg / direct map). */
+static int cheat_attach(pid_t) { return 0; }
+static void cheat_detach(pid_t, int) {}
+static int cheat_copyin(pid_t pid, const void *buf, uintptr_t addr,
+                        size_t size) {
+  return kernel_proc_copyin(pid, buf, addr, size);
+}
+static int cheat_copyout(pid_t pid, uintptr_t addr, void *buf, size_t size) {
+  return kernel_proc_copyout(pid, addr, buf, size);
+}
+
 /* --- XOM safety probe (FW 14.xx retail execute-only .text) ----------------
  *
  * Retail PS5 game eboot .text is hardware eXecute-Only Memory (XOM): prot is
@@ -187,6 +200,16 @@ static void relock_code(pid_t, uintptr_t, size_t) {}
 
 static void make_executable(pid_t pid, uintptr_t addr, size_t size) {
   pt_mprotect(pid, addr, size, PROT_READ | PROT_WRITE | PROT_EXEC);
+}
+
+static int cheat_attach(pid_t pid) { return pt_attach(pid); }
+static void cheat_detach(pid_t pid, int sig) { pt_detach(pid, sig); }
+static int cheat_copyin(pid_t pid, const void *buf, uintptr_t addr,
+                        size_t size) {
+  return pt_copyin(pid, buf, addr, size);
+}
+static int cheat_copyout(pid_t pid, uintptr_t addr, void *buf, size_t size) {
+  return pt_copyout(pid, addr, buf, size);
 }
 
 std::string json_text(const std::string &text) {
@@ -972,13 +995,13 @@ patch_result write_patch(pid_t pid, uintptr_t addr,
 
   patch_result result = PATCH_FAILED;
 
-  if (pt_copyin(pid, bytes.data(), addr, bytes.size()) == 0) {
+  if (cheat_copyin(pid, bytes.data(), addr, bytes.size()) == 0) {
     result = PATCH_DONE;
 
     if (verify) {
       std::vector<uint8_t> seen(bytes.size(), 0);
 
-      if (pt_copyout(pid, addr, seen.data(), seen.size()) != 0 || seen != bytes)
+      if (cheat_copyout(pid, addr, seen.data(), seen.size()) != 0 || seen != bytes)
         result = PATCH_UNVERIFIED;
     }
   }
@@ -1027,7 +1050,7 @@ static void fix_master_dependent(pid_t pid, uintptr_t base, cheat_entry &entry,
   std::vector<uint8_t> window(anchor.on.size(), 0);
 
   unlock_code(pid, at, window.size());
-  pt_copyout(pid, at, window.data(), window.size());
+  cheat_copyout(pid, at, window.data(), window.size());
   relock_code(pid, at, window.size());
 
   auto found = std::search(window.begin(), window.end(), patch.off.begin(),
@@ -1073,7 +1096,7 @@ bool toggle_cheat(size_t index) {
        entry.name.find("Mastercode") != std::string::npos))
     loaded_cheats.master = (int)index;
 
-  if (pt_attach(pid) < 0) {
+  if (cheat_attach(pid) < 0) {
     hen_log(ERROR, "[Cheats] Could not attach to %d: %s", pid,
             sce_error(errno).c_str());
     return false;
@@ -1093,7 +1116,7 @@ bool toggle_cheat(size_t index) {
               entry.module.empty() ? "the executable" : entry.module.c_str(),
               entry.name.c_str());
       notify("Could not locate %s in memory", tid.c_str());
-      pt_detach(pid, 0);
+      cheat_detach(pid, 0);
 
       return false;
     }
@@ -1121,7 +1144,7 @@ bool toggle_cheat(size_t index) {
       notify("Can't enable %s on %s: this game's code is execute-only. Load "
              "kstuff (noxo) before enabling cheats on retail games.",
              entry.name.c_str(), tid.c_str());
-      pt_detach(pid, 0);
+      cheat_detach(pid, 0);
 
       return false;
     }
@@ -1139,7 +1162,7 @@ bool toggle_cheat(size_t index) {
     std::vector<uint8_t> seen(patch.off.size(), 0);
 
     unlock_code(pid, addr, seen.size());
-    const bool read = pt_copyout(pid, addr, seen.data(), seen.size()) == 0;
+    const bool read = cheat_copyout(pid, addr, seen.data(), seen.size()) == 0;
     relock_code(pid, addr, seen.size());
 
     if (!read || seen == patch.off || seen == patch.on)
@@ -1160,7 +1183,7 @@ bool toggle_cheat(size_t index) {
             found.c_str());
     notify("%s doesn't match this version of %s, so it was not applied",
            entry.name.c_str(), tid.c_str());
-    pt_detach(pid, 0);
+    cheat_detach(pid, 0);
 
     return false;
   }
@@ -1188,7 +1211,7 @@ bool toggle_cheat(size_t index) {
     break;
   }
 
-  pt_detach(pid, 0);
+  cheat_detach(pid, 0);
 
   if (ok) {
     entry.enabled = enable;
