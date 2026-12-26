@@ -48,6 +48,7 @@ nexHEN speaks the same language as the HENs you already use, so your tools keep 
 - **PS5**: apps that send packages to etaHEN's installer on port 9090 send them to nexHEN unchanged. **PS4**: the installer is on 12800, and the BIN loader on 9090 as with GoldHEN.
 - The Discord RPC server uses etaHEN's protocol, so the same PC client works, now for PS4 games too.
 - `plugins.ini` keeps the familiar `[DEFAULT]`, title ID and `?autoload` layout, and GoldHEN-style plugins get their `plugin_load` and `plugin_unload` calls.
+- Plugins built with the GoldHEN SDK can use its calls (syscall 500) for log messages, jailbreak, game info, game memory and loading modules. **PS5**: this covers the plugins nexHEN loads.
 - Cheats come from your pick of etaHEN's, GoldHEN's or OnionHEN's cheat repositories.
 - Game patches use the same XML files as GoldHEN and ps-patch-system, and the older JSON and YML patch files still work.
 - Payloads, plugins and packages you already have from another HEN are found where they are, such as `/data/GoldHEN/plugins` or `/data/etaHEN/payloads` ([where nexHEN looks](configuration.md#where-nexhen-looks-for-files)).
@@ -92,6 +93,8 @@ nexHEN speaks the same language as the HENs you already use, so your tools keep 
 - Cheats and master codes for the running game, from the toolbox, a game's options menu or a shortcut.
 - Download the latest cheats for the running game, or every cheat at once.
 - Game patches are applied before any plugin loads when the game starts and stay applied in that game until it closes. Turning a patch off stops it being applied the next time the game starts; it does not undo it in the running game. Turn them on for any installed game from its options menu, and download the latest patches from the toolbox.
+- **PS5 on 14.00 and later**: the console can lock the code of PS5 games. Cheats and patches for a locked game are refused with a notification.
+- **PS5**: NEO Enabler patches, which run PS4 games above 1080p. nexHEN starts a game in PS4 Pro mode by itself when one of its patches needs it.
 
 ## Package installer
 

@@ -25,23 +25,71 @@ Every release of nexHEN, newest first. Each version is split into changes for bo
 
 ### Both consoles
 
+#### Cheats & Patches fixes
+
+- Cheats that use spare memory for their own code or values, such as many master codes, are no longer refused because that memory doesn't match the cheat file. The game's own code is still checked. ([#146](https://github.com/ItsJokerZz/nexHEN/issues/146))
+
+#### Toolbox fixes
+
+- **Fan Target** now says why when the console doesn't take the new target, instead of quietly going back to the old one. ([#150](https://github.com/ItsJokerZz/nexHEN/issues/150))
+
 <br>
 
 ### PS5
 
+#### Cheats & Patches fixes
+
+- Turning a cheat on or off no longer pauses the game or changes the protection of its code, which could freeze or crash games. The game is only paused when a cheat needs memory the game doesn't have yet. ([#152](https://github.com/ItsJokerZz/nexHEN/issues/152))
+- Patches are written the same way, so applying one no longer changes the protection of the game's code either.
+- On 14.00 and later the console can lock the code of PS5 games so nothing can read or change it. Cheats and patches for a locked game are now refused with a notification. Before, cheats said the game was still loading, and writing to locked code could crash the console. ([#152](https://github.com/ItsJokerZz/nexHEN/issues/152))
+- Turning on a cheat before the game has loaded that part of its code now says to try again in a moment.
+- Cheats that change a system library are refused, because every running app shares those files.
+- If a game doesn't start in Pro mode, patches that need Pro mode are left out and a notification says to start the game again. Applying them anyway could hang the game, such as Driveclub.
+
+#### Folder fixes
+
+- Web apps, such as ShadowMount+ and Payload Manager, open from inside a folder the way they do from the home screen. Before, the folder sent them to a game page they don't have, and they failed with CE-105773-3 or CE-107938-8. ([#157](https://github.com/ItsJokerZz/nexHEN/issues/157))
+
+#### Overlay fixes
+
+- Checking whether a PS VR headset is in use no longer pauses the game or changes the protection of a system library.
+
 #### Toolbox
 
-- **120Hz for PS4 Games** is now **120Hz for Games** and covers PS5 games too. Turn it on before starting the game.
-- New **NEO Enabler** Patch Source, with gasb07's patches that run PS4 games above 1080p in PS4 Pro mode. Turn one on and nexHEN starts that game in Pro mode by itself; games without such a patch are left alone. This replaces the 4.03-only way of allowing output above 1080p, which showed a broken picture in some games. ([#140](https://github.com/ItsJokerZz/nexHEN/issues/140))
+- **120Hz for PS4 Games** is now **120Hz for Games** and covers PS5 games too, including games run from a mounted folder. Turn it on before starting the game.
+- **Patch Source**, inside the **Patches** page, has [NEO Enabler](https://github.com/gasb07/NeoEnabler) as a third choice. It has patches by gasb07 that run PS4 games above 1080p. Choose it, use **Download Patches**, and turn on the patch for your game; nexHEN then starts that game in PS4 Pro mode by itself. Games without such a patch are left alone, and Cheat Source is unchanged. This replaces the 4.03-only way of allowing output above 1080p, which showed a broken picture in some games. ([#140](https://github.com/ItsJokerZz/nexHEN/issues/140))
 
 #### Toolbox fixes
 
-- Extra Memory for PS4 Games now reaches games that start quickly, such as Driveclub and Minecraft. It was added after the console had already set the game's memory, so patches that need it could crash the game. On 7.00 and up, the part that goes to flexible memory was also written to the wrong place.
-- Games are now marked as able to run at 120Hz in the system itself. Without that, the console could refuse 120Hz and nexHEN said the display does not support it, and plugins that ask for 120Hz themselves were refused too.
+- **Fan Target** is put back when the console goes back to its own 91 °C. Before, nexHEN took that for another app's choice and saved it over yours. **Reset Fan Target** now goes to 91 °C too, instead of 95 °C. ([#150](https://github.com/ItsJokerZz/nexHEN/issues/150))
+- The button prompts at the bottom of toolbox pages have the same dark background as the console's own.
+- Extra Memory for PS4 Games now reaches games that start quickly, such as Driveclub and Minecraft. It was added after the console had already set the game's memory, so patches that need it could crash the game. On 7.00 and up, the part that goes to flexible memory was also written to the wrong place. It also no longer asks for more memory than the console has left, which stopped games such as BO3 from starting.
+- Games are now marked as able to run at 120Hz in the system itself. Without that, the console could refuse 120Hz and nexHEN said the display does not support it, and plugins that ask for 120Hz themselves were refused too. ([#149](https://github.com/ItsJokerZz/nexHEN/issues/149))
+
+#### Plugins
+
+- Plugins built with the GoldHEN SDK can use its calls (syscall 500) on PS5 as they do on PS4: log messages, jailbreak, game info, reading and writing game memory, and loading or unloading modules. nexHEN answers the calls itself, so the plugin file doesn't need to change.
+
+#### Plugin fixes
+
+- The log no longer warns about a plugin that is set for a different game.
+
+#### Payload and service fixes
+
+- The FTP server and the RNPS dumper can decrypt system files on 14.40 and 14.42.
+- The GDB server uses the right startup address on 14.00 and later.
 
 <br>
 
 ### PS4
+
+#### Plugin fixes
+
+- Apps that load their own module into the home screen through syscall 500, such as SSPI for background downloads, are no longer refused with a permission error. The home screen keeps its own view of the console's folders while the module loads. ([#88](https://github.com/ItsJokerZz/nexHEN/issues/88))
+
+#### Overlay fixes
+
+- The FPS counter no longer depends on firmware 11.00. It finds what it needs in the console's own video library, so it can work on other firmware too, including older ones such as 4.73 and 5.05, where that library is built differently. ([#144](https://github.com/ItsJokerZz/nexHEN/issues/144))
 
 </details>
 

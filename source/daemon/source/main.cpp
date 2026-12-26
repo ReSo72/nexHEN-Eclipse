@@ -417,6 +417,17 @@ static void wait_for_drives(const std::string &tid, pid_t pid,
           tid.c_str(), DRIVE_WAIT_SECONDS);
 }
 
+static void *launch_flags_thread(void *) {
+  while (true) {
+    if (!rest_pending())
+      update_launch_flags();
+
+    sleep(1);
+  }
+
+  return nullptr;
+}
+
 static void *app_thread(void *) {
   pid_t last_pid = app_pid();
   std::string mounted_sandbox;
@@ -436,10 +447,6 @@ static void *app_thread(void *) {
     }
 
     track_play_time(false, app_tid(), app_pid());
-
-#ifdef __PROSPERO__
-    update_launch_flags();
-#endif
 
     pid_t current_pid = app_pid();
     std::string current_tid = app_tid();
@@ -521,7 +528,7 @@ static void *app_thread(void *) {
           flagged++;
 
           if (!plugin_auto(&binding, tid)) {
-            hen_log(WARN, "[Plugins] %s is flagged for %s, skipping %s",
+            hen_log(DEBUG, "[Plugins] %s is flagged for %s, skipping %s",
                     binding.path.c_str(), plugin_auto_text(&binding).c_str(),
                     tid.c_str());
             continue;
@@ -904,7 +911,6 @@ int main() {
   }
 
   start_services();
-  start_module_service();
   spawn_thread(play_time_thread);
   sync_clock_at_start();
   update_fan_control();
@@ -940,11 +946,13 @@ int main() {
 #endif
 
   start_pkg_server();
+  start_module_service();
   spawn_thread(process_autoload_thread);
   spawn_thread(payload_watch_thread);
 
 #ifdef __PROSPERO__
 
+  spawn_thread(launch_flags_thread);
   spawn_thread(app_thread);
   spawn_thread(headset_thread);
   spawn_thread(game_memory_thread);

@@ -118,70 +118,23 @@ static bool no_game(const std::string &tid) {
 
 #ifdef __PROSPERO__
 
-static void unlock_code(pid_t pid, uintptr_t addr, size_t size) {
-  kernel_mprotect(pid, addr, size, PROT_READ | PROT_WRITE | PROT_EXEC);
-}
-
-static void relock_code(pid_t pid, uintptr_t addr, size_t size) {
-  kernel_mprotect(pid, addr, size, PROT_READ | PROT_EXEC);
-}
+static constexpr patch_result write_refused = PATCH_UNVERIFIED;
 
 static void make_executable(pid_t pid, uintptr_t addr, size_t size) {
-  unlock_code(pid, addr, size);
+  const std::vector<uint8_t> empty(size, 0);
+
+  if (!pt_copyin(pid, empty.data(), addr, size) &&
+      !pt_mprotect(pid, addr, size, PROT_READ))
+    kernel_mprotect(pid, addr, size, PROT_READ | PROT_EXEC);
 }
 
-/* Apply cheats without ptrace: attaching to a native PS5 game with ptrace
- * disturbs it (pause menu popping up, lag, input loss), so use the kernel
- * copy helpers instead (mdbg / direct map). */
-static int cheat_attach(pid_t) { return 0; }
-static void cheat_detach(pid_t, int) {}
-static int cheat_copyin(pid_t pid, const void *buf, uintptr_t addr,
-                        size_t size) {
-  return kernel_proc_copyin(pid, buf, addr, size);
-}
-static int cheat_copyout(pid_t pid, uintptr_t addr, void *buf, size_t size) {
-  return kernel_proc_copyout(pid, addr, buf, size);
+static bool read_game(pid_t pid, uintptr_t addr, std::vector<uint8_t> &bytes) {
+  return !kernel_proc_copyout(pid, addr, bytes.data(), bytes.size());
 }
 
-/* --- XOM safety probe (FW 14.xx retail execute-only .text) ----------------
- *
- * Retail PS5 game eboot .text is hardware eXecute-Only Memory (XOM): prot is
- * execute-only and the restriction is enforced at the physical level. With
- * kstuff's "noxo" active the XO fault is suppressed and the page is safely
- * accessible; WITHOUT it, any ptrace read (pt_copyout), mprotect flip
- * (unlock_code) or write (pt_copyin) of .text raises SYSTEM_XO_VIOLATION and
- * instantly kernel-panics the console (CE-118528-5). That is exactly the panic
- * users hit when enabling cheats on retail games on 14.00-14.4x without kstuff.
- *
- * mdbg_copyout is the one memory primitive that does NOT fault on an enforced
- * XOM page -- it simply leaves the destination buffer untouched. We use it as a
- * non-destructive probe BEFORE unlock_code/pt_copyout/pt_copyin ever touch
- * .text, so the cheat engine refuses to apply (with a clear notice to load
- * kstuff) instead of panicking the machine. Under noxo (or on a decrypted /
- * FSELF dump) the read succeeds, the probe returns false, and patching proceeds
- * exactly as before. */
-extern "C" int mdbg_copyout(pid_t pid, intptr_t addr, void *buf, size_t len);
-
-static bool xom_text_enforced(pid_t pid, uintptr_t addr) {
-  /* Two independent sentinel fills: if neither is overwritten, the kernel read
-   * never touched our buffer -> .text is enforced execute-only (no noxo). The
-   * second, different sentinel rules out the rare case of real code bytes that
-   * happen to equal the first sentinel pattern. */
-  uint8_t a[16], b[16];
-
-  memset(a, 0xA5, sizeof(a));
-  mdbg_copyout(pid, (intptr_t)addr, a, sizeof(a));
-  for (size_t i = 0; i < sizeof(a); i++)
-    if (a[i] != 0xA5)
-      return false; /* real bytes came back -> accessible (noxo live / FSELF) */
-
-  memset(b, 0x5A, sizeof(b));
-  mdbg_copyout(pid, (intptr_t)addr, b, sizeof(b));
-  for (size_t i = 0; i < sizeof(b); i++)
-    if (b[i] != 0x5A)
-      return false;
-
-  return true; /* untouched under both sentinels -> enforced XOM, unsafe */
+static bool write_game(pid_t pid, uintptr_t addr,
+                       const std::vector<uint8_t> &bytes) {
+  return !kernel_proc_copyin(pid, bytes.data(), addr, bytes.size());
 }
 
 std::string json_text(const std::string &text) { return text; }
@@ -194,22 +147,19 @@ extern "C" {
 #include "ptrace.h"
 }
 
-static void unlock_code(pid_t, uintptr_t, size_t) {}
-
-static void relock_code(pid_t, uintptr_t, size_t) {}
+static constexpr patch_result write_refused = PATCH_FAILED;
 
 static void make_executable(pid_t pid, uintptr_t addr, size_t size) {
   pt_mprotect(pid, addr, size, PROT_READ | PROT_WRITE | PROT_EXEC);
 }
 
-static int cheat_attach(pid_t pid) { return pt_attach(pid); }
-static void cheat_detach(pid_t pid, int sig) { pt_detach(pid, sig); }
-static int cheat_copyin(pid_t pid, const void *buf, uintptr_t addr,
-                        size_t size) {
-  return pt_copyin(pid, buf, addr, size);
+static bool read_game(pid_t pid, uintptr_t addr, std::vector<uint8_t> &bytes) {
+  return !pt_copyout(pid, addr, bytes.data(), bytes.size());
 }
-static int cheat_copyout(pid_t pid, uintptr_t addr, void *buf, size_t size) {
-  return pt_copyout(pid, addr, buf, size);
+
+static bool write_game(pid_t pid, uintptr_t addr,
+                       const std::vector<uint8_t> &bytes) {
+  return !pt_copyin(pid, bytes.data(), addr, bytes.size());
 }
 
 std::string json_text(const std::string &text) {
@@ -544,6 +494,26 @@ std::string installed_version(const std::string &tid, const char *base) {
     return version_parts(app) < version_parts(master) ? master : app;
 
   return json_value(read_text_file(meta + "param.json"), "contentVersion");
+}
+
+bool installed_details(const std::string &tid, std::string &content,
+                       std::string &version) {
+  for (const char *base : {"", "external/"}) {
+    const std::string meta =
+        "/system_data/priv/appmeta/" + std::string(base) + tid + "/";
+
+    content = sfo_text(read_text_file(meta + "param.sfo"), "CONTENT_ID");
+
+    if (content.empty())
+      content = json_value(read_text_file(meta + "param.json"), "contentId");
+
+    version = installed_version(tid, base);
+
+    if (!content.empty() || !version.empty())
+      return true;
+  }
+
+  return false;
 }
 
 std::string title_versions() {
@@ -903,6 +873,14 @@ static proc_vm_maps vm_maps(pid_t pid) {
 
 static proc_vm_maps target_maps;
 
+static bool in_code(uintptr_t addr) {
+  for (const auto &entry : target_maps.entries)
+    if (addr >= entry.start && addr < entry.end)
+      return entry.prot & PROT_EXEC;
+
+  return false;
+}
+
 #endif
 
 static uintptr_t dynlib_base(const std::string &module) {
@@ -991,29 +969,47 @@ static uintptr_t module_base(const std::string &module) {
 
 patch_result write_patch(pid_t pid, uintptr_t addr,
                          const std::vector<uint8_t> &bytes, bool verify) {
-  unlock_code(pid, addr, bytes.size());
+  std::vector<uint8_t> seen(bytes.size(), 0);
 
-  patch_result result = PATCH_FAILED;
+  if (!write_game(pid, addr, bytes))
+    return write_refused;
 
-  if (cheat_copyin(pid, bytes.data(), addr, bytes.size()) == 0) {
-    result = PATCH_DONE;
+  if (verify && (!read_game(pid, addr, seen) || seen != bytes))
+    return PATCH_UNVERIFIED;
 
-    if (verify) {
-      std::vector<uint8_t> seen(bytes.size(), 0);
+  return PATCH_DONE;
+}
 
-      if (cheat_copyout(pid, addr, seen.data(), seen.size()) != 0 || seen != bytes)
-        result = PATCH_UNVERIFIED;
-    }
+struct game_hold {
+  pid_t pid;
+  bool held;
+
+  explicit game_hold(pid_t game) : pid(game), held(pt_attach(game) >= 0) {
+    if (!held)
+      hen_log(ERROR, "[Cheats] Could not attach to %d: %s", pid,
+              sce_error(errno).c_str());
   }
 
-  relock_code(pid, addr, bytes.size());
-
-  return result;
-}
+  ~game_hold() {
+    if (held)
+      pt_detach(pid, 0);
+  }
+};
 
 static bool make_code_cave(pid_t pid, uintptr_t addr, size_t size) {
   uintptr_t page = addr & ~(uintptr_t)(CHEAT_PAGE_SIZE - 1);
   size_t span = (size + CHEAT_PAGE_SIZE - 1) & ~(size_t)(CHEAT_PAGE_SIZE - 1);
+
+#ifdef __PROSPERO__
+  for (const auto &entry : vm_maps(pid).entries)
+    if (page < entry.end && page + span > entry.start)
+      return false;
+
+  const game_hold hold(pid);
+
+  if (!hold.held)
+    return false;
+#endif
 
   intptr_t mem = pt_mmap(pid, page, span, PROT_READ | PROT_WRITE,
                          MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
@@ -1027,6 +1023,25 @@ static bool make_code_cave(pid_t pid, uintptr_t addr, size_t size) {
   make_executable(pid, mem, span);
 
   return true;
+}
+
+#ifdef __PROSPERO__
+
+static bool system_module(pid_t pid, const std::string &module) {
+  uint32_t handle = 0;
+  char path[PATH_MAX] = {};
+
+  return !module.empty() &&
+         !kernel_dynlib_handle(pid, module.c_str(), &handle) && handle &&
+         !kernel_dynlib_path(pid, handle, path, sizeof(path)) &&
+         !strstr(path, "/app0/");
+}
+
+#endif
+
+static bool blank(const std::vector<uint8_t> &bytes) {
+  return std::all_of(bytes.begin(), bytes.end(),
+                     [](uint8_t byte) { return !byte; });
 }
 
 static void fix_master_dependent(pid_t pid, uintptr_t base, cheat_entry &entry,
@@ -1049,9 +1064,7 @@ static void fix_master_dependent(pid_t pid, uintptr_t base, cheat_entry &entry,
   uintptr_t at = anchor.absolute ? anchor.offset : base + anchor.offset;
   std::vector<uint8_t> window(anchor.on.size(), 0);
 
-  unlock_code(pid, at, window.size());
-  cheat_copyout(pid, at, window.data(), window.size());
-  relock_code(pid, at, window.size());
+  read_game(pid, at, window);
 
   auto found = std::search(window.begin(), window.end(), patch.off.begin(),
                            patch.off.end());
@@ -1096,11 +1109,22 @@ bool toggle_cheat(size_t index) {
        entry.name.find("Mastercode") != std::string::npos))
     loaded_cheats.master = (int)index;
 
-  if (cheat_attach(pid) < 0) {
-    hen_log(ERROR, "[Cheats] Could not attach to %d: %s", pid,
-            sce_error(errno).c_str());
+#ifdef __PROSPERO__
+  if (system_module(pid, entry.module)) {
+    hen_log(FAIL, "[Cheats] %s is for %s, which every app shares; not applied",
+            entry.name.c_str(), entry.module.c_str());
+    notify("%s changes a system library, so it was not applied",
+           entry.name.c_str());
     return false;
   }
+#endif
+
+#ifdef __ORBIS__
+  const game_hold hold(pid);
+
+  if (!hold.held)
+    return false;
+#endif
 
   uintptr_t base = module_base(entry.module);
   bool ps2 = target_ps2;
@@ -1116,40 +1140,10 @@ bool toggle_cheat(size_t index) {
               entry.module.empty() ? "the executable" : entry.module.c_str(),
               entry.name.c_str());
       notify("Could not locate %s in memory", tid.c_str());
-      cheat_detach(pid, 0);
 
       return false;
     }
   }
-
-#ifdef __PROSPERO__
-  /* Refuse to patch execute-only code when kstuff/noxo is not active: on retail
-   * games (FW 14.xx XOM) that would instantly kernel-panic the console
-   * (CE-118528-5). Only code patches touch .text; absolute/ps2 patches target
-   * data and are exempt. Probe once, before anything reads or writes .text. */
-  if (enable && !ps2 && base) {
-    bool touches_text = false;
-
-    for (const cheat_patch &patch : entry.patches)
-      if (!patch.absolute) {
-        touches_text = true;
-        break;
-      }
-
-    if (touches_text && xom_text_enforced(pid, base)) {
-      hen_log(FAIL,
-              "[Cheats] %s: target code is execute-only (XOM) and kstuff/noxo "
-              "is not active; refusing to patch to avoid a kernel panic",
-              entry.name.c_str());
-      notify("Can't enable %s on %s: this game's code is execute-only. Load "
-             "kstuff (noxo) before enabling cheats on retail games.",
-             entry.name.c_str(), tid.c_str());
-      cheat_detach(pid, 0);
-
-      return false;
-    }
-  }
-#endif
 
   fix_master_dependent(pid, base, entry, index);
 
@@ -1161,11 +1155,28 @@ bool toggle_cheat(size_t index) {
     const uintptr_t addr = base + patch.offset;
     std::vector<uint8_t> seen(patch.off.size(), 0);
 
-    unlock_code(pid, addr, seen.size());
-    const bool read = cheat_copyout(pid, addr, seen.data(), seen.size()) == 0;
-    relock_code(pid, addr, seen.size());
+    const bool read = read_game(pid, addr, seen);
 
-    if (!read || seen == patch.off || seen == patch.on)
+    if (read && (seen == patch.off || seen == patch.on))
+      continue;
+
+#ifdef __PROSPERO__
+    if (in_code(addr) && (!read || blank(seen))) {
+      hen_log(WARN, "[Cheats] %s: the code at +0x%llx %s", entry.name.c_str(),
+              (unsigned long long)patch.offset,
+              read ? "is not loaded yet" : "is locked by the console");
+
+      if (read)
+        notify("%s is still loading, try again in a moment", tid.c_str());
+      else
+        notify("This firmware locks the code of %s, so %s was not applied",
+               tid.c_str(), entry.name.c_str());
+
+      return false;
+    }
+#endif
+
+    if (!read || blank(seen) || blank(patch.off))
       continue;
 
     std::string found;
@@ -1183,17 +1194,31 @@ bool toggle_cheat(size_t index) {
             found.c_str());
     notify("%s doesn't match this version of %s, so it was not applied",
            entry.name.c_str(), tid.c_str());
-    cheat_detach(pid, 0);
 
     return false;
   }
 
-  for (cheat_patch &patch : entry.patches) {
+  std::vector<cheat_patch *> order;
+
+  for (cheat_patch &patch : entry.patches)
+    order.push_back(&patch);
+
+  std::stable_partition(
+      order.begin(), order.end(),
+      [&](const cheat_patch *patch) { return blank(patch->off) == enable; });
+
+  for (cheat_patch *line : order) {
+    cheat_patch &patch = *line;
     uintptr_t addr =
         (ps2 || patch.absolute) ? patch.offset : base + patch.offset;
     const std::vector<uint8_t> &bytes = enable ? patch.on : patch.off;
+#ifdef __PROSPERO__
+    const bool verify = enable && in_code(addr);
+#else
+    const bool verify = enable;
+#endif
 
-    patch_result result = write_patch(pid, addr, bytes, enable);
+    patch_result result = write_patch(pid, addr, bytes, verify);
 
     if (result == PATCH_DONE)
       continue;
@@ -1210,8 +1235,6 @@ bool toggle_cheat(size_t index) {
     ok = false;
     break;
   }
-
-  cheat_detach(pid, 0);
 
   if (ok) {
     entry.enabled = enable;
