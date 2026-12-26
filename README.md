@@ -28,9 +28,9 @@ along with this program; see the file COPYING. If not, see
 </p>
 
 <p align="center">
-  <a href="https://github.com/ReSo72/nexHEN/releases/latest"><img src="https://img.shields.io/github/v/release/ReSo72/nexHEN?include_prereleases&style=flat-square&label=version&color=8957e5" alt="Latest version"></a>
-  <a href="https://github.com/ReSo72/nexHEN/releases"><img src="https://img.shields.io/github/downloads/ReSo72/nexHEN/total?style=flat-square&label=downloads&color=2ea44f" alt="Downloads"></a>
-  <a href="https://github.com/ReSo72/nexHEN/actions/workflows/build.yml?branch=eclipse"><img src="https://img.shields.io/github/actions/workflow/status/ReSo72/nexHEN/build.yml?branch=eclipse&style=flat-square&label=build" alt="Build status"></a>
+  <a href="https://github.com/ReSo72/nexHEN-Eclipse/releases/latest"><img src="https://img.shields.io/github/v/release/ReSo72/nexHEN-Eclipse?include_prereleases&style=flat-square&label=version&color=8957e5" alt="Latest version"></a>
+  <a href="https://github.com/ReSo72/nexHEN-Eclipse/releases"><img src="https://img.shields.io/github/downloads/ReSo72/nexHEN-Eclipse/total?style=flat-square&label=downloads&color=2ea44f" alt="Downloads"></a>
+  <a href="https://github.com/ReSo72/nexHEN-Eclipse/actions/workflows/build.yml?branch=eclipse"><img src="https://img.shields.io/github/actions/workflow/status/ReSo72/nexHEN-Eclipse/build.yml?branch=eclipse&style=flat-square&label=build" alt="Build status"></a>
   <img src="https://img.shields.io/badge/PS4-003791?style=flat-square" alt="PS4">
   <img src="https://img.shields.io/badge/PS5-0070d1?style=flat-square" alt="PS5">
   <a href="LICENSE"><img src="https://img.shields.io/badge/GPLv3%2B-d73a49?style=flat-square" alt="License: GPLv3+"></a>
@@ -49,7 +49,7 @@ along with this program; see the file COPYING. If not, see
 
 ## Eclipse build
 
-nexHEN-Eclipse is a fork of [nexHEN](https://github.com/ItsJokerZz/nexHEN) by [ReSo72](https://github.com/ReSo72), published at [ReSo72/nexHEN](https://github.com/ReSo72/nexHEN). It is based on nexHEN nightly v2.00 with the XOM cheat guard and adds these fixes for native PS5 games:
+nexHEN-Eclipse is a fork of [nexHEN](https://github.com/ItsJokerZz/nexHEN) by [ReSo72](https://github.com/ReSo72), published at [ReSo72/nexHEN-Eclipse](https://github.com/ReSo72/nexHEN-Eclipse). It is based on nexHEN nightly v2.00 with the XOM cheat guard and adds these fixes for native PS5 games:
 
 - **Cheats apply without ptrace**: toggling a cheat reads and writes game memory with the kernel copy helpers instead of attaching with `ptrace`. Attaching disturbed native PS5 games: the pause menu popped up, the game lagged and input was lost (seen on GTA VI, `PPSA38500`).
 - **Startup patches use the entry stub**: games with startup patches try the entry stub first instead of the ptrace entry stop. The entry stop crashed GTA VI at startup (`base+0x847C55A`).
@@ -89,7 +89,7 @@ Put payloads, plugins and packages in `/data/nexHEN/payloads`, `plugins` and `pk
 
 ## Reporting problems
 
-Check [troubleshooting](docs/troubleshooting.md) first, then [open a bug report](https://github.com/ReSo72/nexHEN/issues/new/choose) with the logs from `/data/nexHEN/logs/`.
+Check [troubleshooting](docs/troubleshooting.md) first, then [open a bug report](https://github.com/ReSo72/nexHEN-Eclipse/issues/new/choose) with the logs from `/data/nexHEN/logs/`.
 
 > [!IMPORTANT]
 > Each bundled service is its own project in [ps-payload-dev](https://github.com/ps-payload-dev). Report a problem with a service in that service's repository ([list](docs/features.md#services)), unless you are sure nexHEN causes it. **Never** report them to John Törnblom or the ps4-payload-dev and ps5-payload-dev projects.
@@ -109,7 +109,7 @@ Check [troubleshooting](docs/troubleshooting.md) first, then [open a bug report]
 
 nexHEN is made by [ItsJokerZz](https://github.com/ItsJokerZz), standing on the shoulders of the PlayStation homebrew scene.
 
-**Eclipse build**: maintained by [ReSo72](https://github.com/ReSo72) at [ReSo72/nexHEN](https://github.com/ReSo72/nexHEN), forked from upstream [ItsJokerZz/nexHEN](https://github.com/ItsJokerZz/nexHEN). The lists below are upstream's and are kept as they are.
+**Eclipse build**: maintained by [ReSo72](https://github.com/ReSo72) at [ReSo72/nexHEN-Eclipse](https://github.com/ReSo72/nexHEN-Eclipse), forked from upstream [ItsJokerZz/nexHEN](https://github.com/ItsJokerZz/nexHEN). The lists below are upstream's and are kept as they are.
 
 <details>
 <summary><strong>Thanks to</strong></summary>
@@ -161,7 +161,7 @@ nexHEN is made by [ItsJokerZz](https://github.com/ItsJokerZz), standing on the s
 
 ## Support
 
-- **Bugs and ideas**: [open an issue](https://github.com/ReSo72/nexHEN/issues/new/choose) (nexHEN itself lives at [ItsJokerZz/nexHEN](https://github.com/ItsJokerZz/nexHEN)).
+- **Bugs and ideas**: [open an issue](https://github.com/ReSo72/nexHEN-Eclipse/issues/new/choose) (nexHEN itself lives at [ItsJokerZz/nexHEN](https://github.com/ItsJokerZz/nexHEN)).
 - **Community**: the [Discord](https://discord.gg/RjG4Whf), which is not a support server.
 - **Donations**: [GitHub Sponsors](https://www.github.com/sponsors/ItsJokerZz) <3
 

@@ -25,7 +25,7 @@ along with this program; see the file LICENSE. If not, see
 
 nexHEN is made by [ItsJokerZz](https://github.com/ItsJokerZz), standing on the shoulders of the PlayStation homebrew scene.
 
-**nexHEN-Eclipse** is a fork maintained by [ReSo72](https://github.com/ReSo72) at [ReSo72/nexHEN](https://github.com/ReSo72/nexHEN), forked from [ItsJokerZz/nexHEN](https://github.com/ItsJokerZz/nexHEN). It keeps upstream nexHEN and adds the fixes listed under [Eclipse build](README.md#eclipse-build).
+**nexHEN-Eclipse** is a fork maintained by [ReSo72](https://github.com/ReSo72) at [ReSo72/nexHEN-Eclipse](https://github.com/ReSo72/nexHEN-Eclipse), forked from [ItsJokerZz/nexHEN](https://github.com/ItsJokerZz/nexHEN). It keeps upstream nexHEN and adds the fixes listed under [Eclipse build](README.md#eclipse-build).
 
 Upstream's full credits, thanks, testers and built-on projects are in the [README](README.md#credits) and stay with the fork.
 

@@ -41,6 +41,6 @@ For crashes and kernel panics, the kernel log shows what happened right before. 
 
 ## Reporting a problem
 
-[Open a bug report](https://github.com/ReSo72/nexHEN/issues/new/choose) with your console, firmware, nexHEN version and build, the steps that cause it, and the logs above.
+[Open a bug report](https://github.com/ReSo72/nexHEN-Eclipse/issues/new/choose) with your console, firmware, nexHEN version and build, the steps that cause it, and the logs above.
 
 A problem with one of the bundled services (the ELF and BIN loaders and the FTP, kernel log, web, shell, debug and Discord RPC servers) goes to that service's own repository, listed under [services](features.md#services), unless you are sure nexHEN causes it. Never report them to John Törnblom or the ps4-payload-dev and ps5-payload-dev projects.

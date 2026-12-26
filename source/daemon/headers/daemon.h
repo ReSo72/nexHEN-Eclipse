@@ -34,10 +34,10 @@ along with this program; see the file COPYING. If not, see
 #include "pkg.h"
 
 #define UPDATE_URL                                                             \
-  "https://github.com/ReSo72/nexHEN/releases/latest/download/" NAME           \
+  "https://github.com/ReSo72/nexHEN-Eclipse/releases/latest/download/" NAME           \
   "-" PLATFORM_NAME ".elf"
 #define NIGHTLY_URL                                                            \
-  "https://nightly.link/ReSo72/nexHEN/workflows/build.yml/eclipse/" NAME      \
+  "https://nightly.link/ReSo72/nexHEN-Eclipse/workflows/build.yml/eclipse/" NAME      \
   "-" PLATFORM_NAME ".zip"
 
 struct IpcListeners {
